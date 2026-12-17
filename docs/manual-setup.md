@@ -15,7 +15,7 @@
 `%USERPROFILE%\.codex\config.toml` 끝에 더합니다([예시 파일](../examples/codex-config.toml)).
 
 ```toml
-[mcp_servers.thelp]
+[mcp_servers.TeleHelp]
 command = 'C:\Users\사용자\AppData\Local\THelp\mcp\THelpBridge.exe'
 args = ["--mcp"]
 tool_timeout_sec = 200
@@ -28,10 +28,10 @@ tool_timeout_sec = 200
 PowerShell 에서 한 번 실행합니다.
 
 ```powershell
-claude mcp add --scope user thelp -- "$env:LOCALAPPDATA\THelp\mcp\THelpBridge.exe" --mcp
+claude mcp add --scope user TeleHelp -- "$env:LOCALAPPDATA\THelp\mcp\THelpBridge.exe" --mcp
 ```
 
-`/mcp` 에서 `thelp` 가 보이면 됩니다.
+`/mcp` 에서 `TeleHelp` 가 보이면 됩니다.
 
 ## Claude 데스크톱 · Cursor
 
@@ -40,12 +40,12 @@ claude mcp add --scope user thelp -- "$env:LOCALAPPDATA\THelp\mcp\THelpBridge.ex
 | Claude 데스크톱 | `%APPDATA%\Claude\claude_desktop_config.json` |
 | Cursor | `%USERPROFILE%\.cursor\mcp.json` |
 
-이미 있는 파일이면 `mcpServers` 안에 `thelp` 항목만 더합니다([예시 파일](../examples/mcp-servers.json)).
+이미 있는 파일이면 `mcpServers` 안에 `TeleHelp` 항목만 더합니다([예시 파일](../examples/mcp-servers.json)).
 
 ```json
 {
   "mcpServers": {
-    "thelp": {
+    "TeleHelp": {
       "command": "C:\\Users\\사용자\\AppData\\Local\\THelp\\mcp\\THelpBridge.exe",
       "args": ["--mcp"]
     }
@@ -59,7 +59,7 @@ claude mcp add --scope user thelp -- "$env:LOCALAPPDATA\THelp\mcp\THelpBridge.ex
 
 TeleHelp 는 AI 가 부른 조치를 바로 실행합니다. 실행 전에 확인하고 싶으면 AI 프로그램 쪽에서 막습니다.
 
-**Codex** — 읽기가 아닌 도구를 부를 때마다 묻습니다. `[mcp_servers.thelp]` 묶음에 한 줄을 더합니다.
+**Codex** — 읽기가 아닌 도구를 부를 때마다 묻습니다. `[mcp_servers.TeleHelp]` 묶음에 한 줄을 더합니다.
 
 ```toml
 default_tools_approval_mode = "writes"
@@ -69,6 +69,6 @@ default_tools_approval_mode = "writes"
 
 ## 제거
 
-- Codex · Claude 데스크톱 · Cursor: 설정에서 `thelp` 항목을 지웁니다.
-- Claude Code: `claude mcp remove --scope user thelp`
+- Codex · Claude 데스크톱 · Cursor: 설정에서 `TeleHelp` 항목을 지웁니다.
+- Claude Code: `claude mcp remove --scope user TeleHelp`
 - 연결 프로그램: `%LOCALAPPDATA%\THelp\mcp` 폴더를 지웁니다. 상담원 프로그램에는 영향이 없습니다.

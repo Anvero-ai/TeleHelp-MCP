@@ -5,7 +5,7 @@
 # 하는 일
 #   1. 연결 프로그램(THelpBridge.exe)을 늘 같은 자리(%LOCALAPPDATA%\THelp\mcp)에 둔다.
 #      설치된 상담원 프로그램의 것을 쓰고, 없으면 telehelp.net 의 공식 배포본을 받는다. 어느 쪽이든 Tsoft 서명을 확인한다.
-#   2. 찾은 AI 프로그램의 설정에 "thelp" 항목만 더한다. 고치기 전에 설정 파일을 백업한다.
+#   2. 찾은 AI 프로그램의 설정에 "TeleHelp" 항목만 더한다. 옛 이름("thelp") 항목은 새 이름으로 옮긴다. 고치기 전에 설정 파일을 백업한다.
 #   3. 연결 프로그램을 한 번 띄워 도구 목록이 나오는지 본다.
 # 하지 않는 일: 관리자 권한 요청, 서비스 · 예약 작업 만들기, 포트 열기, 계정 정보 읽기.
 #
@@ -20,7 +20,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Name = 'thelp'
+$Name = 'TeleHelp'
+$OldName = 'thelp'                   # 2026-12-18 전에 쓰던 등록 이름
 $Site = 'https://telehelp.net'
 $MinVersion = [version]'1.0.0.21'    # 이 판부터 [허용] 없이 자동으로 연결된다
 $AllClients = @('codex', 'claude-code', 'claude-desktop', 'cursor')
@@ -201,9 +202,10 @@ function Test-Present([string]$client) {
     }
 }
 
-# Codex: [mcp_servers.thelp] 묶음(다음 머리줄 앞까지)만 찾아 다룬다. 다른 줄은 그대로 둔다.
-$TomlBlock = '(?m)^[ \t]*\[mcp_servers\.(?:"thelp"|thelp)\][^\r\n]*(?:\r?\n(?![ \t]*\[)[^\r\n]*)*(?:\r?\n)?'
-$TomlSub = '(?m)^[ \t]*\[mcp_servers\.(?:"thelp"|thelp)\.[^\r\n]*(?:\r?\n(?![ \t]*\[)[^\r\n]*)*(?:\r?\n)?'
+# Codex: [mcp_servers.이름] 묶음(다음 머리줄 앞까지)만 찾아 다룬다. 다른 줄은 그대로 둔다.
+function Get-TomlPattern([string]$n, [string]$end) { '(?m)^[ \t]*\[mcp_servers\.(?:"' + $n + '"|' + $n + ')' + $end + '[^\r\n]*(?:\r?\n(?![ \t]*\[)[^\r\n]*)*(?:\r?\n)?' }
+function Remove-TomlServer([string]$text, [string]$n) { [regex]::Replace([regex]::Replace($text, (Get-TomlPattern $n '\.'), ''), (Get-TomlPattern $n '\]'), '') }
+$TomlBlock = Get-TomlPattern $Name '\]'
 
 function Get-TomlPath { if ($Relay.Contains("'")) { '"' + $Relay.Replace('\', '\\') + '"' } else { "'$Relay'" } }
 
@@ -211,35 +213,57 @@ function Set-Codex([bool]$remove) {
     $path = Get-CodexConfig
     $text = Read-Text $path
     $nl = if ($text -and -not $text.Contains("`r`n")) { "`n" } else { "`r`n" }
-    $has = [regex]::Match($text, $TomlBlock)
+    $old = [regex]::IsMatch($text, (Get-TomlPattern $OldName '\]'))
     if ($remove) {
-        if (-not $has.Success) { return 'none' }
-        if (-not $DryRun) { Save-Text $path ([regex]::Replace([regex]::Replace($text, $TomlSub, ''), $TomlBlock, '')) }
+        if (-not $old -and -not [regex]::IsMatch($text, $TomlBlock)) { return 'none' }
+        if (-not $DryRun) { Save-Text $path (Remove-TomlServer (Remove-TomlServer $text $Name) $OldName) }
         return 'removed'
     }
-    if ($has.Success -and $has.Value.Contains((Get-TomlPath))) { return 'same' }
+    if ($old) {
+        # 옛 이름: 새 이름이 이미 있으면 지우고, 없으면 머리줄의 이름만 바꾼다(더해 둔 설정은 남는다)
+        if ([regex]::IsMatch($text, $TomlBlock)) { $text = Remove-TomlServer $text $OldName }
+        else { $text = [regex]::Replace($text, ('(?m)^([ \t]*\[mcp_servers\.)(?:"' + $OldName + '"|' + $OldName + ')(?=[.\]])'), ('${1}' + $Name)) }
+    }
+    $has = [regex]::Match($text, $TomlBlock)
+    if ($has.Success -and $has.Value.Contains((Get-TomlPath))) {
+        if (-not $old) { return 'same' }
+        if (-not $DryRun) { Save-Text $path $text }
+        return 'renamed'
+    }
     if ($text -match '(?m)^[ \t]*mcp_servers[ \t]*=') { throw "설정에 mcp_servers 가 한 줄로 적혀 있어 고치지 않았습니다. 직접 더해 주세요: $path" }
     $block = @("[mcp_servers.$Name]", "command = $(Get-TomlPath)", 'args = ["--mcp"]', 'tool_timeout_sec = 200', '') -join $nl
     if ($has.Success) { $text = $text.Remove($has.Index, $has.Length).Insert($has.Index, $block + $nl) }
     else { $text = $(if ($text.Trim()) { $text.TrimEnd() + $nl + $nl } else { '' }) + $block }
     if (-not $DryRun) { Save-Text $path $text }
-    return 'added'
+    return $(if ($old) { 'renamed' } else { 'added' })
 }
 
 function Set-ClaudeCode([bool]$remove) {
     $now = Invoke-Claude @('mcp', 'get', $Name)
     $exists = $now.Code -eq 0
+    $before = Invoke-Claude @('mcp', 'get', $OldName)
+    $old = $before.Code -eq 0 -and $before.Text -match 'Scope:\s*User'
     if ($remove) {
-        if (-not $exists) { return 'none' }
-        if (-not $DryRun) { $r = Invoke-Claude @('mcp', 'remove', '--scope', 'user', $Name); if ($r.Code -ne 0) { throw $r.Text } }
+        if (-not $exists -and -not $old) { return 'none' }
+        if (-not $DryRun) {
+            foreach ($n in @($(if ($exists) { $Name }), $(if ($old) { $OldName })) | Where-Object { $_ }) {
+                $r = Invoke-Claude @('mcp', 'remove', '--scope', 'user', $n); if ($r.Code -ne 0) { throw $r.Text }
+            }
+        }
         return 'removed'
     }
-    if ($exists -and $now.Text.Contains($Relay)) { return 'same' }
-    if ($DryRun) { return 'added' }
-    if ($exists) { $null = Invoke-Claude @('mcp', 'remove', '--scope', 'user', $Name) }
-    $r = Invoke-Claude @('mcp', 'add', '--scope', 'user', $Name, '--', $Relay, '--mcp')
-    if ($r.Code -ne 0) { throw $r.Text }
-    return 'added'
+    $done = if ($old) { 'renamed' } else { 'added' }
+    $right = $exists -and $now.Text.Contains($Relay)
+    if ($right -and -not $old) { return 'same' }
+    if ($DryRun) { return $done }
+    if (-not $right) {
+        if ($exists) { $null = Invoke-Claude @('mcp', 'remove', '--scope', 'user', $Name) }
+        $r = Invoke-Claude @('mcp', 'add', '--scope', 'user', $Name, '--', $Relay, '--mcp')
+        if ($r.Code -ne 0) { throw $r.Text }
+    }
+    # 새 이름을 넣은 뒤에 옛 이름을 지운다(중간에 실패해도 연결은 남는다)
+    if ($old) { $r = Invoke-Claude @('mcp', 'remove', '--scope', 'user', $OldName); if ($r.Code -ne 0) { throw $r.Text } }
+    return $done
 }
 
 function Set-JsonConfig([string]$path, [bool]$remove) {
@@ -250,20 +274,31 @@ function Set-JsonConfig([string]$path, [bool]$remove) {
     } else { $root = [pscustomobject]@{} }
     $servers = if ($root.PSObject.Properties['mcpServers']) { $root.mcpServers } else { $null }
     $item = if ($servers -and $servers.PSObject.Properties[$Name]) { $servers.$Name } else { $null }
+    $old = if ($servers -and $servers.PSObject.Properties[$OldName]) { $servers.$OldName } else { $null }
     if ($remove) {
-        if (-not $item) { return 'none' }
+        if (-not $item -and -not $old) { return 'none' }
         $servers.PSObject.Properties.Remove($Name)
+        $servers.PSObject.Properties.Remove($OldName)
         if (-not $DryRun) { Save-Text $path ($root | ConvertTo-Json -Depth 100) }
         return 'removed'
     }
-    if ($item -and $item.command -eq $Relay) { return 'same' }
+    if ($item -and $item.command -eq $Relay -and -not $old) { return 'same' }
+    if ($old) {
+        # 옛 이름으로 넣어 둔 항목을 새 이름으로 옮긴다(더해 둔 env 등은 남는다)
+        $servers.PSObject.Properties.Remove($OldName)
+        if (-not $item -and $old -is [pscustomobject]) { $item = $old }
+    }
     if (-not $servers) {
         $servers = [pscustomobject]@{}
         $root | Add-Member -NotePropertyName mcpServers -NotePropertyValue $servers -Force
     }
-    $servers | Add-Member -NotePropertyName $Name -NotePropertyValue ([pscustomobject]@{ command = $Relay; args = @('--mcp') }) -Force
+    if ($old -and $item) {
+        $item | Add-Member -NotePropertyName command -NotePropertyValue $Relay -Force
+        $item | Add-Member -NotePropertyName args -NotePropertyValue @('--mcp') -Force
+    } else { $item = [pscustomobject]@{ command = $Relay; args = @('--mcp') } }
+    $servers | Add-Member -NotePropertyName $Name -NotePropertyValue $item -Force
     if (-not $DryRun) { Save-Text $path ($root | ConvertTo-Json -Depth 100) }
-    return 'added'
+    return $(if ($old) { 'renamed' } else { 'added' })
 }
 
 function Set-Client([string]$client, [bool]$remove) {
@@ -272,7 +307,7 @@ function Set-Client([string]$client, [bool]$remove) {
         'claude-code' { return Set-ClaudeCode $remove }
         default {
             $results = @(Get-JsonConfigs $client | ForEach-Object { Set-JsonConfig $_ $remove })
-            foreach ($r in 'added', 'removed', 'same') { if ($results -contains $r) { return $r } }
+            foreach ($r in 'added', 'renamed', 'removed', 'same') { if ($results -contains $r) { return $r } }
             return 'none'
         }
     }
@@ -322,6 +357,11 @@ foreach ($c in $targets) {
     try {
         $r = Set-Client $c $false
         if ($r -eq 'same') { Say 'OK' "$($Titles[$c]): 등록돼 있습니다" }
+        elseif ($r -eq 'renamed') {
+            if ($Check) { Say '!!' "$($Titles[$c]): 옛 이름($OldName)으로 등록돼 있습니다. 설치를 다시 실행하면 $Name 로 바뀝니다" }
+            elseif ($DryRun) { Say '--' "$($Titles[$c]): 이름을 $OldName 에서 $Name 로 바꿉니다" }
+            else { Say 'OK' "$($Titles[$c]): 이름을 $OldName 에서 $Name 로 바꿨습니다" }
+        }
         elseif ($Check) { Say '!!' "$($Titles[$c]): 등록돼 있지 않습니다" }
         elseif ($DryRun) { Say '--' "$($Titles[$c]): 등록합니다" }
         else { Say 'OK' "$($Titles[$c]): 등록했습니다" }

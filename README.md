@@ -99,7 +99,7 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 ## 설치 스크립트가 하는 일
 
 1. 연결 프로그램 `THelpBridge.exe` 를 `%LOCALAPPDATA%\THelp\mcp` 에 둡니다. 설치된 상담원 프로그램의 것을 쓰고, 없으면 `telehelp.net` 의 공식 배포본을 받아 SHA-256 을 확인합니다. 어느 쪽이든 **Tsoft 코드 서명이 맞아야** 씁니다.
-2. AI 프로그램 설정에 `thelp` 항목만 더합니다. Codex · Claude 데스크톱 · Cursor 의 설정 파일은 고치기 전에 `.bak-날짜` 로 백업하고, Claude Code 는 공식 명령 `claude mcp add` 로 등록합니다.
+2. AI 프로그램 설정에 `TeleHelp` 항목만 더합니다. Codex · Claude 데스크톱 · Cursor 의 설정 파일은 고치기 전에 `.bak-날짜` 로 백업하고, Claude Code 는 공식 명령 `claude mcp add` 로 등록합니다. 예전에 `thelp` 로 등록한 PC 에서 다시 실행하면 이름만 `TeleHelp` 로 바뀝니다.
 3. 연결 프로그램을 한 번 띄워 응답을 확인합니다.
 
 관리자 권한을 요구하지 않고, 서비스 · 예약 작업 · 열린 포트를 만들지 않으며, 계정이나 토큰을 읽지 않습니다. 코드는 [src/setup.ps1](src/setup.ps1) 하나입니다.
