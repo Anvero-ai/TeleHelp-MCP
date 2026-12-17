@@ -25,7 +25,8 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 | | |
 |---|---|
 | Windows 10 · 11 | 상담원이 쓰는 PC |
-| TeleHelp 상담원 프로그램 | [내려받기](https://telehelp.net/download/THelpAgent.exe) 후 로그인. 1.0.0.34 이상이면 아래 도구를 모두 쓸 수 있습니다 |
+| TeleHelp 상담원 프로그램 | [내려받기](https://telehelp.net/download/THelpAgent.exe) 후 로그인. 1.0.0.35 이상이어야 합니다 |
+| 상담원 설정 | 회사 관리자가 관리 화면 › 계정에서 그 상담원의 **외부 AI 사용**을 켭니다(처음에는 꺼져 있고, 관리자 자신도 켜야 합니다) |
 | 회사 설정 | 관리 화면 › AI 상담에서 **외부 AI 연결 허용**. AI 에게 명령 · 설치까지 맡기려면 **명령 실행 허용**도 켭니다(둘 다 처음에는 꺼져 있습니다) |
 | AI 프로그램 | Codex · Claude Code · Claude 데스크톱 · Cursor 가운데 하나 이상 |
 
@@ -61,6 +62,7 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 
 ## 꼭 알아 둘 것
 
+- **AI 가 고객 PC 에 접근한 내용은 보고서로 항상 남습니다.** 끄거나 지울 수 없고, 기록하지 못하면 도구가 실행되지 않습니다. 회사 관리자가 관리 화면의 상담 내역에서 봅니다. 무엇을 했는지(명령 · 경로 등)만 남기고 읽은 값과 입력한 글자는 남기지 않습니다.
 - **AI 가 부른 조치와 명령은 상담원에게 다시 묻지 않고 바로 실행됩니다.** 먼저 묻게 하려면 부탁할 때 "바꾸기 전에 물어봐"라고 쓰거나, AI 프로그램의 도구 승인 설정을 켜세요([방법](docs/manual-setup.md#실행-전에-묻게-하기)).
 - **읽은 내용과 화면은 그 AI 를 만든 회사로 전달됩니다.** 계정 · PC 이름 · 메일 · IP 는 글에서 가리지만 화면 그림은 가리지 않습니다. 개인정보가 보이는 창은 먼저 닫으세요.
 - 고객 화면에는 AI 가 한 일이 표시되고, 고객이 **제어 중지**를 누르면 조치 · 명령 · 입력이 막힙니다.
@@ -88,8 +90,9 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 | 보이는 것 | 할 일 |
 |---|---|
 | AI 에 `thelp_…` 도구가 없다 | AI 프로그램을 완전히 껐다 켭니다. 그래도 없으면 `install.cmd -Check` |
-| "열린 상담이 없습니다" | 상담원 프로그램으로 고객과 연결합니다. 이미 연결했다면 회사 설정의 **외부 AI 연결 허용**을 확인합니다 |
+| "열린 상담이 없습니다" | 상담원 프로그램으로 고객과 연결합니다. 이미 연결했다면 회사 관리자에게 **외부 AI 연결 허용**과 내 계정의 **외부 AI 사용**이 켜져 있는지 확인합니다 |
 | 연결했는데도 상담을 못 찾는다 | AI 프로그램을 상담원 프로그램과 **같은 Windows 사용자**로, 관리자 권한 없이 켭니다 |
+| "접근 기록을 남기지 못해 실행하지 않았습니다" | 인터넷 연결을 확인하고 다시 시킵니다. 고객 PC 에는 아무 일도 하지 않았습니다 |
 | 명령 · 설치만 거절된다 | 회사 설정의 **명령 실행 허용**과 상담원별 권한을 확인합니다 |
 | "새 고객 프로그램이 필요합니다" | 고객이 접속 페이지에서 프로그램을 새로 받아 다시 연결합니다 |
 
@@ -105,4 +108,4 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 
 ---
 
-**English** — TeleHelp MCP lets Codex, Claude Code, Claude Desktop or Cursor work on the customer PC you are already supporting through the TeleHelp agent app (Windows). Run the one-line installer above in PowerShell, restart your AI app, connect to a customer in TeleHelp, then ask the AI to "check the TeleHelp connection". Actions requested by the AI run without another confirmation, and what it reads is sent to your AI provider.
+**English** — TeleHelp MCP lets Codex, Claude Code, Claude Desktop or Cursor work on the customer PC you are already supporting through the TeleHelp agent app (Windows). Run the one-line installer above in PowerShell, restart your AI app, connect to a customer in TeleHelp, then ask the AI to "check the TeleHelp connection". A company admin must turn on external AI for each agent. Everything the AI does on the customer PC is always recorded in an access report that cannot be turned off. Actions requested by the AI run without another confirmation, and what it reads is sent to your AI provider.
