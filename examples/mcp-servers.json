@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "thelp": {
+      "command": "C:\\Users\\사용자\\AppData\\Local\\THelp\\mcp\\THelpBridge.exe",
+      "args": ["--mcp"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# %USERPROFILE%\.codex\config.toml 끝에 더한다. '사용자' 는 자기 Windows 사용자 폴더 이름으로 바꾼다.
+[mcp_servers.thelp]
+command = 'C:\Users\사용자\AppData\Local\THelp\mcp\THelpBridge.exe'
+args = ["--mcp"]
+tool_timeout_sec = 200
+# 읽기가 아닌 도구를 부를 때마다 묻게 하려면 아래 줄의 # 을 지운다.
+# default_tools_approval_mode = "writes"
