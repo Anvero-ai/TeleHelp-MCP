@@ -1,4 +1,5 @@
-﻿# TeleHelp MCP 설치: 이 PC 의 AI 프로그램(Codex · Claude Code · Claude 데스크톱 · Cursor)에 TeleHelp 상담원 프로그램을 등록한다.
+﻿# TeleHelp MCP 설치: 이 PC 의 AI 프로그램(Codex · Claude Code)에 TeleHelp 상담원 프로그램을 등록한다.
+# 공식 지원은 Codex · Claude Code 둘이다(2026-12-20). Claude 데스크톱 · Cursor 는 -Client 로 고를 때만 등록한다(요청한 회사를 도울 때).
 #
 #   AI 프로그램 -> THelpBridge.exe --mcp (이 스크립트가 등록하는 것) -> 실행 중인 TeleHelp 상담원 프로그램 -> 고객 PC
 #
@@ -12,7 +13,7 @@
 # 보통은 저장소 맨 위의 install.ps1 이 이 파일을 부른다. Windows PowerShell 5.1 과 PowerShell 7 에서 돈다.
 [CmdletBinding()]
 param(
-    [string[]]$Client = @('auto'),   # auto · codex · claude-code · claude-desktop · cursor (쉼표로 여럿)
+    [string[]]$Client = @('auto'),   # auto(= codex · claude-code 가운데 있는 것) · codex · claude-code · claude-desktop · cursor (쉼표로 여럿)
     [switch]$Uninstall,              # 등록과 연결 프로그램을 지운다
     [switch]$Check,                  # 아무것도 바꾸지 않고 상태만 본다
     [switch]$DryRun                  # 무엇을 바꿀지만 보여 준다
@@ -25,6 +26,7 @@ $OldName = 'thelp'                   # 2026-12-18 전에 쓰던 등록 이름
 $Site = 'https://telehelp.net'
 $MinVersion = [version]'1.0.0.21'    # 이 판부터 [허용] 없이 자동으로 연결된다
 $AllClients = @('codex', 'claude-code', 'claude-desktop', 'cursor')
+$Supported = @('codex', 'claude-code')   # 공식 지원 — auto 는 이것만 찾는다(지우기는 예전에 넣은 것까지 넷 다 본다)
 $Titles = @{ 'codex' = 'Codex'; 'claude-code' = 'Claude Code'; 'claude-desktop' = 'Claude 데스크톱'; 'cursor' = 'Cursor' }
 
 $AppDir = Join-Path $env:LOCALAPPDATA 'THelp'
@@ -323,7 +325,8 @@ if (-not $auto) {
     $bad = @($wanted | Where-Object { $AllClients -notcontains $_ })
     if ($bad.Count) { throw "모르는 이름: $($bad -join ', ') (쓸 수 있는 것: $($AllClients -join ', '))" }
 }
-$targets = @($AllClients | Where-Object { if ($auto) { Test-Present $_ } else { $wanted -contains $_ } })
+$pool = if ($auto -and -not $Uninstall) { $Supported } else { $AllClients }
+$targets = @($pool | Where-Object { if ($auto) { Test-Present $_ } else { $wanted -contains $_ } })
 
 Write-Host ''
 Write-Host 'TeleHelp MCP' -ForegroundColor Red -NoNewline
@@ -350,8 +353,9 @@ if (Test-Path -LiteralPath $AgentExe) { Say 'OK' 'TeleHelp 상담원 프로그�
 else { Say '!!' "TeleHelp 상담원 프로그램이 없습니다. 먼저 받아 로그인해 주세요: $Site/download/THelpAgent.exe" }
 
 if (-not $Check) { Install-Relay }
+foreach ($c in $targets) { if ($Supported -notcontains $c) { Say '--' "$($Titles[$c]): 공식 지원 밖입니다(직접 고르셔서 등록합니다)" } }
 
-if (-not $targets.Count) { Say '!!' 'Codex · Claude Code · Claude 데스크톱 · Cursor 를 찾지 못했습니다. 설치한 뒤 다시 실행해 주세요.' }
+if (-not $targets.Count) { Say '!!' 'Codex · Claude Code 를 찾지 못했습니다. 설치한 뒤 다시 실행해 주세요(다른 MCP 프로그램은 문의해 주세요).' }
 $failed = 0
 foreach ($c in $targets) {
     try {

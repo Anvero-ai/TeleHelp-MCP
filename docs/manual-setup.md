@@ -33,7 +33,9 @@ claude mcp add --scope user TeleHelp -- "$env:LOCALAPPDATA\THelp\mcp\THelpBridge
 
 `/mcp` 에서 `TeleHelp` 가 보이면 됩니다.
 
-## Claude 데스크톱 · Cursor
+## 그 밖의 MCP 프로그램(요청 시)
+
+공식 지원은 Codex · Claude Code 둘입니다. 다른 프로그램은 [문의](https://telehelp.net/contact)하시면 연결을 도와드립니다. 아래는 그때 쓰는 설정입니다.
 
 | 프로그램 | 설정 파일 |
 |---|---|
@@ -69,6 +71,6 @@ default_tools_approval_mode = "writes"
 
 ## 제거
 
-- Codex · Claude 데스크톱 · Cursor: 설정에서 `TeleHelp` 항목을 지웁니다.
+- Codex(그리고 직접 넣은 다른 프로그램): 설정에서 `TeleHelp` 항목을 지웁니다.
 - Claude Code: `claude mcp remove --scope user TeleHelp`
 - 연결 프로그램: `%LOCALAPPDATA%\THelp\mcp` 폴더를 지웁니다. 상담원 프로그램에는 영향이 없습니다.

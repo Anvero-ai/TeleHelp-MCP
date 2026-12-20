@@ -75,6 +75,12 @@ try {
     & "$repo\install.ps1" -Client codex
     Check '고쳐진 파일은 쓰지 않는다' ((Get-AuthenticodeSignature $relay).Status -eq 'Valid')
 
+    # 자동(고르지 않음): 공식 지원인 Codex · Claude Code 만 본다 — Claude 데스크톱 · Cursor 설정은 있어도 건드리지 않고, 지울 때는 지운다
+    $dj = '{"mcpServers":{"TeleHelp":{"command":"C:\\old\\THelpBridge.exe","args":["--mcp"]}}}'
+    Write-Config $desktop $dj; Write-Config $cursor $json
+    & "$repo\install.ps1"
+    Check '자동: Claude 데스크톱 · Cursor 는 건드리지 않는다' ((Read-Config $desktop) -ceq $dj -and (Read-Config $cursor) -ceq $json -and (Read-Config $codex).Contains("command = '$relay'"))
+
     $broken = '{ "mcpServers": { // 주석'
     Write-Config $cursor $broken
     $threw = $false; try { & "$repo\install.ps1" -Client cursor } catch { $threw = $true }
@@ -83,7 +89,7 @@ try {
 
     & "$repo\install.ps1" -Uninstall
     $t = Read-Config $codex
-    Check '제거: 설정에서 TeleHelp 만 지운다' ($t -notmatch 'telehelp|thelp' -and $t.Contains('[mcp_servers.other]') -and $t.Contains('[profiles.a]') -and (Read-Config $desktop) -notmatch 'telehelp|thelp')
+    Check '제거: 설정에서 TeleHelp 만 지운다(자동 지우기는 Claude 데스크톱 · Cursor 도)' ($t -notmatch 'telehelp|thelp' -and $t.Contains('[mcp_servers.other]') -and $t.Contains('[profiles.a]') -and (Read-Config $desktop) -notmatch 'telehelp|thelp' -and (Read-Config $cursor) -notmatch 'telehelp|thelp')
     Check '제거: 연결 프로그램을 지운다' (-not (Test-Path $relay))
 } finally {
     foreach ($n in $keep.Keys) { [Environment]::SetEnvironmentVariable($n, $keep[$n]) }

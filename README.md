@@ -1,6 +1,7 @@
 # TeleHelp MCP
 
-쓰던 AI(Codex · Claude Code · Claude 데스크톱 · Cursor)가 **TeleHelp 로 연결된 고객 PC** 를 보고, 진단하고, 고치게 합니다.
+쓰던 AI(Codex · Claude Code)가 **TeleHelp 로 연결된 고객 PC** 를 보고, 진단하고, 고치게 합니다.
+다른 MCP 프로그램(Claude 데스크톱 · Cursor 등)은 [문의](https://telehelp.net/contact)하시면 연결을 도와드립니다.
 
 ```
 AI 프로그램  →  이 PC 에서 실행 중인 TeleHelp 상담원 프로그램  →  고객 PC
@@ -28,7 +29,7 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 | TeleHelp 상담원 프로그램 | [내려받기](https://telehelp.net/download/THelpAgent.exe) 후 로그인. 1.0.0.35 이상이어야 합니다 |
 | 상담원 설정 | 회사 관리자가 관리 화면 › 계정에서 그 상담원의 **외부 AI 사용**을 켭니다(처음에는 꺼져 있고, 관리자 자신도 켜야 합니다) |
 | 회사 설정 | 관리 화면 › AI 상담에서 **외부 AI 연결 허용**. AI 에게 명령 · 설치까지 맡기려면 **명령 실행 허용**도 켭니다(둘 다 처음에는 꺼져 있습니다) |
-| AI 프로그램 | Codex · Claude Code · Claude 데스크톱 · Cursor 가운데 하나 이상 |
+| AI 프로그램 | Codex · Claude Code 가운데 하나 이상 |
 
 ## 쓰는 법
 
@@ -99,7 +100,7 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 ## 설치 스크립트가 하는 일
 
 1. 연결 프로그램 `THelpBridge.exe` 를 `%LOCALAPPDATA%\THelp\mcp` 에 둡니다. 설치된 상담원 프로그램의 것을 쓰고, 없으면 `telehelp.net` 의 공식 배포본을 받아 SHA-256 을 확인합니다. 어느 쪽이든 **Tsoft 코드 서명이 맞아야** 씁니다.
-2. AI 프로그램 설정에 `TeleHelp` 항목만 더합니다. Codex · Claude 데스크톱 · Cursor 의 설정 파일은 고치기 전에 `.bak-날짜` 로 백업하고, Claude Code 는 공식 명령 `claude mcp add` 로 등록합니다. 예전에 `thelp` 로 등록한 PC 에서 다시 실행하면 이름만 `TeleHelp` 로 바뀝니다.
+2. AI 프로그램 설정에 `TeleHelp` 항목만 더합니다. Codex 의 설정 파일은 고치기 전에 `.bak-날짜` 로 백업하고, Claude Code 는 공식 명령 `claude mcp add` 로 등록합니다. 예전에 `thelp` 로 등록한 PC 에서 다시 실행하면 이름만 `TeleHelp` 로 바뀝니다.
 3. 연결 프로그램을 한 번 띄워 응답을 확인합니다.
 
 관리자 권한을 요구하지 않고, 서비스 · 예약 작업 · 열린 포트를 만들지 않으며, 계정이나 토큰을 읽지 않습니다. 코드는 [src/setup.ps1](src/setup.ps1) 하나입니다.
@@ -108,4 +109,4 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 
 ---
 
-**English** — TeleHelp MCP lets Codex, Claude Code, Claude Desktop or Cursor work on the customer PC you are already supporting through the TeleHelp agent app (Windows). Run the one-line installer above in PowerShell, restart your AI app, connect to a customer in TeleHelp, then ask the AI to "check the TeleHelp connection". A company admin must turn on external AI for each agent. Everything the AI does on the customer PC is always recorded in an access report that cannot be turned off. Actions requested by the AI run without another confirmation, and what it reads is sent to your AI provider.
+**English** — TeleHelp MCP lets Codex or Claude Code (officially supported; ask us about other MCP clients) work on the customer PC you are already supporting through the TeleHelp agent app (Windows). Run the one-line installer above in PowerShell, restart your AI app, connect to a customer in TeleHelp, then ask the AI to "check the TeleHelp connection". A company admin must turn on external AI for each agent. Everything the AI does on the customer PC is always recorded in an access report that cannot be turned off. Actions requested by the AI run without another confirmation, and what it reads is sent to your AI provider.
