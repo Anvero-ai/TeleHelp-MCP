@@ -49,15 +49,15 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 
 | 하는 일 | 도구 |
 |---|---|
-| 상담 찾기 · 연결 점검 | `thelp_sessions` `thelp_details` `thelp_self_test` `thelp_catalog` |
-| 진단 | `thelp_read` `thelp_processes` `thelp_sound_check` |
-| 화면 보기 · 글 읽기 | `thelp_screenshot` `thelp_screen_read` `thelp_monitor_select` |
-| 마우스 · 키보드 | `thelp_input_state` `thelp_mouse_input` `thelp_key_input` |
-| 명령 · 설치 · 기다리기 | `thelp_shell` `thelp_run` `thelp_wait` `thelp_process_kill` |
-| 정해진 조치 | `thelp_propose` `thelp_proposal` |
-| 파일 · 클립보드 | `thelp_file_list` `thelp_file_read` `thelp_file_send` `thelp_file_get` `thelp_transfers` `thelp_clipboard_set` `thelp_clipboard_get` |
-| 고객과 채팅 · 보고서 | `thelp_chat` `thelp_note` |
-| 복원 지점 · 다시 시작 | `thelp_restore_point` `thelp_restart` |
+| 상담 찾기 · 연결 점검 | `telehelp_sessions` `telehelp_details` `telehelp_self_test` `telehelp_catalog` |
+| 진단 | `telehelp_read` `telehelp_processes` `telehelp_sound_check` |
+| 화면 보기 · 글 읽기 | `telehelp_screenshot` `telehelp_screen_read` `telehelp_monitor_select` |
+| 마우스 · 키보드 | `telehelp_input_state` `telehelp_mouse_input` `telehelp_key_input` |
+| 명령 · 설치 · 기다리기 | `telehelp_shell` `telehelp_run` `telehelp_wait` `telehelp_process_kill` |
+| 정해진 조치 | `telehelp_propose` `telehelp_proposal` |
+| 파일 · 클립보드 | `telehelp_file_list` `telehelp_file_read` `telehelp_file_send` `telehelp_file_get` `telehelp_transfers` `telehelp_clipboard_set` `telehelp_clipboard_get` |
+| 고객과 채팅 · 보고서 | `telehelp_chat` `telehelp_note` |
+| 복원 지점 · 다시 시작 | `telehelp_restore_point` `telehelp_restart` |
 
 도구마다 하는 일은 [docs/tools.md](docs/tools.md) 에 있습니다.
 
@@ -90,7 +90,7 @@ irm https://raw.githubusercontent.com/Anvero-ai/TeleHelp-MCP/main/install.ps1 | 
 
 | 보이는 것 | 할 일 |
 |---|---|
-| AI 에 `thelp_…` 도구가 없다 | AI 프로그램을 완전히 껐다 켭니다. 그래도 없으면 `install.cmd -Check` |
+| AI 에 `telehelp_…` 도구가 없다 | AI 프로그램을 완전히 껐다 켭니다. 그래도 없으면 `install.cmd -Check` |
 | "열린 상담이 없습니다" | 상담원 프로그램으로 고객과 연결합니다. 이미 연결했다면 회사 관리자에게 **외부 AI 연결 허용**과 내 계정의 **외부 AI 사용**이 켜져 있는지 확인합니다 |
 | 연결했는데도 상담을 못 찾는다 | AI 프로그램을 상담원 프로그램과 **같은 Windows 사용자**로, 관리자 권한 없이 켭니다 |
 | "접근 기록을 남기지 못해 실행하지 않았습니다" | 인터넷 연결을 확인하고 다시 시킵니다. 고객 PC 에는 아무 일도 하지 않았습니다 |
